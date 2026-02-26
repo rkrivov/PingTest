@@ -195,7 +195,7 @@ namespace PingTest.ViewModel
             timer?.Dispose();
             timer = null;
 
-            var timeSpan = new TimeSpan(0, 2, 30);
+            var timeSpan = new TimeSpan(0, 5, 0);
             var period = timeSpan.TotalMilliseconds;
 
             TimerCallback tm = new TimerCallback(RefreshTimerCallback);
@@ -210,18 +210,6 @@ namespace PingTest.ViewModel
                 timer.Dispose();
                 timer = null;
             }
-        }
-
-        private static void ShowToast(string caption, string message)
-        {
-            // Requires Microsoft.Toolkit.Uwp.Notifications NuGet package version 7.0 or greater
-            new ToastContentBuilder()
-                // .AddArgument("action", "viewConversation")
-                // .AddArgument("conversationId", 9813)
-                .AddText(caption)
-                .AddText(message)
-                .Show(); // Not seeing the Show() method? Make sure you have version 7.0, and if you're using .NET 6 (or later), then your TFM must be net6.0-windows10.0.17763.0 or greater
-
         }
 
         private void DoRefresh()
@@ -242,7 +230,7 @@ namespace PingTest.ViewModel
                     Background = Brushes.LightCoral;
                     ImageSrc = string.Empty;
                     FontWeight = FontWeights.Bold;
-                    ShowToast("Exception", task.Exception.Message);
+                    Helper.ShowToast("Exception", task.Exception.Message);
                 }
                 else
                 {
@@ -263,7 +251,7 @@ namespace PingTest.ViewModel
                         ImageSrc = string.Empty;
                         FontWeight = FontWeights.Bold;
 
-                        ShowToast("Ping failed", $"Ping {caption} ({hostNameOrAddress}) failed: {message}!");
+                        Helper.ShowToast("Ping failed", $"Ping {caption} ({hostNameOrAddress}) failed: {message}!");
                     }
                 }
 

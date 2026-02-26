@@ -17,44 +17,17 @@ namespace PingTest.Utils
             {
                 try
                 {
-                    PingReply? reply = null;
-                    IPStatus lastStatus = IPStatus.Unknown;
                     bool success = false;
-
-                    double totalRoundtripTime = 0.0;
-                    double avgRoundtripTime = 0.0;
-                    double countRoundtripTime = 0.0;
-                    int errors = 0;
-
-                    for (int attemptIdx = 0; attemptIdx < 8; attemptIdx++)
-                    {
-                        reply = await ping.SendPingAsync(hostNameOrAddress, 15000);
+                    PingReply reply = await ping.SendPingAsync(hostNameOrAddress, 15000);
                         
-                        lastStatus = reply?.Status ?? IPStatus.Unknown;
-
-                        if (lastStatus == IPStatus.Success)
-                        {
-                            countRoundtripTime += 1.0;
-                            totalRoundtripTime += reply?.RoundtripTime ?? 0.0;
-                        }
-                        else
-                        {
-                            errors++;
-                        }
-                    }
-
                     StringBuilder stringBuilder = new();
 
-                    if (countRoundtripTime > 0)
+                    switch (reply.Status)
                     {
-                        avgRoundtripTime = totalRoundtripTime / countRoundtripTime;
+                        case IPStatus.Success:
+                            stringBuilder.Append($"RoundTrip time: {reply.RoundtripTime} ms. ");
+                            stringBuilder.Append($"Time to live: {reply.Options?.Ttl ?? 0} ms. ");
 
-                        stringBuilder.Append($"Response delay: {avgRoundtripTime:f2} ms.");
-                    }                    
-
-                    switch (lastStatus)
-                    {
-                        case IPStatus.Success:                           
                             success = true;
                             break;
 
@@ -91,22 +64,12 @@ namespace PingTest.Utils
                             break;
                     }
 
-                    if (lastStatus != IPStatus.Success)
-                    {
-                        stringBuilder.Append($" Last status: {lastStatus}.");
-                    }
-
-                    if (errors > 0)
-                    {
-                        stringBuilder.Append($" {errors} error(s).");
-                    }
-
                     if (success)
                     {
-                        return Result<string>.Success(stringBuilder.ToString());
+                        return Result<string>.Success(stringBuilder.ToString().Trim());
                     }
 
-                    return Result<string>.Failure(stringBuilder.ToString());
+                    return Result<string>.Failure($"ERROR: {stringBuilder.ToString().Trim()}");
                 }
                 catch (Exception exception)
                 {
